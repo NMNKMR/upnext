@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Environment (keep .env.example files)
+.env
+.env.local
+.env.*.local
+backend/.env
+!**/.env.example
+
+# Build output
+backend/dist/
+frontend/dist/
+frontend/web-build/
+
+# Backend runtime
+backend/uploads/
+backend/logs/
+*.log
+
+# Expo
+frontend/.expo/
+frontend/expo-env.d.ts
+
+# Native (generated)
+frontend/ios/
+frontend/android/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# TypeScript
+*.tsbuildinfo
+
+# Secrets / keys
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.mobileprovision

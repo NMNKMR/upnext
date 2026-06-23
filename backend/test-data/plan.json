@@ -1,0 +1,30 @@
+{
+  "plan": {
+    "title": "LangGraph Roadmap",
+    "goal": "Learn LangGraph and build an AI project",
+    "estimatedDuration": "3 weeks",
+    "phases": [
+      {
+        "title": "Week 1",
+        "objectives": ["Understand LangGraph basics"],
+        "days": [
+          {
+            "title": "Day 1",
+            "tasks": [
+              {
+                "title": "Read LangGraph docs",
+                "description": "Core concepts",
+                "estimatedTime": "2h"
+              },
+              {
+                "title": "Build hello graph",
+                "description": "Simple state graph",
+                "estimatedTime": "3h"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

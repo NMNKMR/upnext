@@ -1,0 +1,26 @@
+services:
+  redis: 
+    image: redis
+    container_name: upnext-redis
+    ports:
+      - 6379:6379
+    
+  qdrant:
+    image: qdrant/qdrant
+    container_name: upnext-qdrant
+    ports:
+      - 6333:6333
+    volumes:
+      - upnext_qdrant_data:/qdrant/storage
+    
+  mongodb:
+    image: mongo
+    container_name: upnext-mongodb
+    ports:
+      - 27017:27017
+    volumes:
+      - upnext_mongodb_data:/data/db
+
+volumes:
+  upnext_qdrant_data:
+  upnext_mongodb_data:
