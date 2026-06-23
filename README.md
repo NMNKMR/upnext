@@ -1,48 +1,58 @@
 # Upnext
 
-AI Growth Copilot — Expo mobile app + LangGraph backend for personalized learning and project roadmaps.
+**AI Growth Copilot** — personalized learning and project roadmaps powered by LangGraph, resume RAG, GitHub project context, and live web research.
+
+Monorepo with an Expo mobile app and Express/LangGraph backend.
 
 ## Structure
 
 ```text
 upnext/
   backend/   Express API, LangGraph agent, MongoDB, Qdrant, BullMQ
-  frontend/  Expo Router app
+  frontend/  Expo Router mobile app
 ```
 
-See [frontend/INTEGRATION.md](./frontend/INTEGRATION.md) for API contracts and client integration details.
+| Package | Description |
+|---------|-------------|
+| [backend/README.md](./backend/README.md) | API, agent workflow, setup, env vars |
+| [frontend/README.md](./frontend/README.md) | Mobile app, screens, client setup |
 
-## Prerequisites
+## Quick start
 
-- Node.js 20+
-- MongoDB
-- Redis (BullMQ worker)
-- Qdrant
-- API keys: OpenAI, Tavily (optional: GitHub token for project sync)
+### 1. Infrastructure
 
-## Backend
+```bash
+docker compose up -d
+```
+
+Starts MongoDB, Redis, and Qdrant.
+
+### 2. Backend
 
 ```bash
 cd backend
 npm install
-cp .env.example .env   # create and fill in your values
-npm run dev            # API on http://localhost:8000
-npm run dev:worker     # resume + GitHub ingest worker
+cp .env.example .env   # add OPENAI_API_KEY, TAVILY_API_KEY, etc.
+npm run dev
+npm run dev:worker     # separate terminal
 ```
 
-## Frontend
+### 3. Frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # set EXPO_PUBLIC_API_URL if needed
 npm start
 ```
 
-On a physical device, point `EXPO_PUBLIC_API_URL` at your machine's LAN IP (not `localhost`).
+On a physical device, configure `EXPO_PUBLIC_API_URL` in `frontend/.env` to your machine's LAN IP.
 
 ## Health check
 
 ```http
 GET http://localhost:8000/health
 ```
+
+## License
+
+ISC

@@ -1,56 +1,124 @@
-# Welcome to your Expo app 👋
+# Upnext Frontend
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo mobile app for **Upnext** — chat with your AI Growth Copilot, review generated roadmaps, track plan progress, and manage your learning profile.
 
-## Get started
+Built with Expo Router, React Native, TanStack Query, and Zustand. Connects to the [Upnext backend](../backend/README.md) over REST and Server-Sent Events (SSE).
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Chat** — streaming agent responses with clarification flows and plan draft previews
+- **Roadmaps** — structured plan view (phases, days, tasks, resources)
+- **Plan lifecycle** — review drafts, activate plans, mark tasks complete
+- **History** — browse and resume past conversations; delete conversations
+- **Settings** — resume upload, GitHub sync trigger, API configuration
+- **Starter prompts** — quick chips for common planning requests
 
-2. Start the app
+## Tech stack
 
-   ```bash
-   npx expo start
-   ```
+| Layer | Technology |
+|-------|------------|
+| Framework | Expo SDK 55, React Native 0.83 |
+| Routing | Expo Router (file-based) |
+| Data fetching | TanStack React Query |
+| Client state | Zustand |
+| Storage | AsyncStorage (session IDs) |
+| Styling | Custom theme provider, Expo fonts |
 
-In the output, you'll find options to open the app in a
+## Screens
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Route | Purpose |
+|-------|---------|
+| `/` | Home — starter chips, new chat entry |
+| `/chat/[id]` | Active conversation with streaming UI |
+| `/plan-draft` | Review and activate generated plan draft |
+| `/settings` | Resume upload, GitHub sync, preferences |
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+src/
+  app/              Expo Router screens
+  components/       UI (chat, plan view, history drawer, streaming status)
+  lib/
+    api/            REST + SSE client (chat, plans, conversations, upload)
+    hooks/          useChat, useHistory
+    query/          React Query client and keys
+    storage/        conversationId / planId persistence
+    types/          Shared API TypeScript types
+    utils/          Formatting, plan helpers
+  stores/           Chat store (Zustand)
+  context/          Theme
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Prerequisites
 
-### Other setup steps
+- Node.js 20+
+- [Upnext backend](../backend/README.md) running on port `8000`
+- Expo Go app (device) or iOS Simulator / Android Emulator
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Setup
 
-## Learn more
+```bash
+cd frontend
+npm install
+cp .env.example .env   # optional — see below
+npm start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Then press `i` (iOS), `a` (Android), or scan the QR code in Expo Go.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### API URL configuration
 
-## Join the community
+Set in `.env`:
 
-Join our community of developers creating universal apps.
+```env
+EXPO_PUBLIC_API_URL=http://localhost:8000
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Environment | What to use |
+|-------------|-------------|
+| Web / iOS Simulator | `http://localhost:8000` |
+| Physical device / Android emulator | Your PC's LAN IP, e.g. `http://192.168.1.15:8000` |
+| Expo Go (recommended) | Leave unset or `localhost` — the app auto-resolves the Metro bundler LAN host |
+
+The client resolves the API URL in `src/lib/api/client.ts`.
+
+## Key client flows
+
+### New planning chat
+
+1. User sends a message → `POST /api/v1/chat`
+2. Persist `conversationId` from the SSE `done` event
+3. If `clarification` event arrives, show questions; user replies with same `conversationId`
+4. On `plan_draft`, store `planId` and navigate to plan review
+
+### Revise or continue a plan
+
+Pass `planId` (and `conversationId`) in chat requests so the agent loads plan context.
+
+### Task progress
+
+Fetch plan detail for task `_id`s, then `PATCH /api/v1/plans/:planId/tasks/:taskId`.
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm start` | Start Expo dev server |
+| `npm run android` | Open on Android |
+| `npm run ios` | Open on iOS |
+| `npm run web` | Open in browser |
+| `npm run lint` | Run ESLint |
+
+## Backend dependency
+
+This app requires the backend API and worker for full functionality:
+
+```bash
+# From repo root
+docker compose up -d
+cd backend && npm run dev
+cd backend && npm run dev:worker   # separate terminal
+```
+
+See the [backend README](../backend/README.md) for API details, env vars, and architecture.

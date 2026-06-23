@@ -42,3 +42,6 @@ Thumbs.db
 *.key
 *.jks
 *.mobileprovision
+
+# Local planning docs (not for repo)
+backend/Agent/plan.md
